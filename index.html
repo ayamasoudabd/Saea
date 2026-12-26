@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B4332" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="سعي" />
+  <title>سعي — متابعة اليوم والميزانية</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-ivory: #F8F5EE;
+      --card-bg: #FFFFFF;
+      --green-dark: #1B4332;
+      --green-mid: #2D6A4F;
+      --green-soft: #E9F2EC;
+      --gold: #B08D57;
+      --gold-soft: #F6EFE2;
+      --beige: #E6DFD3;
+      --text-main: #232825;
+      --text-muted: #666E69;
+      --danger: #B33A3A;
+      --danger-soft: #FBEAEA;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(27, 67, 50, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      padding-bottom: 90px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      color: #F8F5EE;
+      padding: 20px 18px 26px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 6px 20px rgba(27, 67, 50, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .app-title {
+      font-family: 'Amiri', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #F8F5EE;
+    }
+
+    .date-picker {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #FFF;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .quote-bar {
+      font-size: 0.82rem;
+      color: #E8DFC8;
+      margin-bottom: 12px;
+      opacity: 0.95;
+    }
+
+    .overall-progress-wrap {
+      background: rgba(0,0,0,0.22);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .overall-progress-fill {
+      background: linear-gradient(90deg, #D4B47A, #F3DFAF);
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .overall-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    .section-page { display: none; animation: fadeIn 0.25s ease; }
+    .section-page.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--beige);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--beige);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--green-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(176,141,87,0.35);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border-color: rgba(27,67,50,0.2);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(179,58,58,0.25);
+    }
+
+    .prayer-block {
+      background: #FCFBF8;
+      border: 1px solid var(--beige);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .prayer-name {
+      font-weight: 700;
+      color: var(--green-dark);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .prayer-checks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .task-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--beige);
+      gap: 10px;
+    }
+    .task-row:last-child { border-bottom: none; }
+
+    .task-label {
+      font-size: 0.92rem;
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .check-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 1.5px solid var(--beige);
+      background: #FAF8F3;
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-width: 68px;
+    }
+    .check-btn.small { min-width: 0; width: 100%; padding: 6px 4px; font-size: 0.78rem; }
+    .check-btn.done {
+      background: var(--green-dark);
+      color: #FFF;
+      border-color: var(--green-dark);
+    }
+    .check-btn.missed {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      font-family: 'Tajawal', sans-serif;
+      border: 1.5px solid var(--beige);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+      background: #FCFBF8;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      background: #FFF;
+    }
+    textarea { width: 100%; resize: vertical; min-height: 64px; margin-top: 6px; }
+
+    .input-sm { width: 92px; text-align: center; }
+
+    .btn-add {
+      background: var(--green-dark);
+      color: #FFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .btn-gold { background: var(--gold); }
+    .btn-del {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 9px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--bg-ivory);
+      border: 1px solid var(--beige);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .stat-box .num {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--green-dark);
+    }
+    .stat-box .lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sub-tab {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--beige);
+      background: #FFF;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .sub-tab.active {
+      background: var(--green-dark);
+      color: #FFF;
+      border-color: var(--green-dark);
+    }
+
+    .bar-row { margin-bottom: 10px; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .bar-bg {
+      background: var(--beige);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, var(--green-dark), var(--gold));
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--beige);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.05);
+      z-index: 60;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-family: 'Tajawal', sans-serif;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 1.25rem; }
+    .nav-btn.active {
+      color: var(--green-dark);
+      background: var(--green-soft);
+    }
+    .flex-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="app-title">سعي</div>
+    <input type="date" id="currentDate" class="date-picker" />
+  </div>
+  <div class="quote-bar" id="dailyQuote">«خطوات صغيرة.. تصنع أثرًا كبيرًا»</div>
+  <div class="overall-progress-wrap">
+    <div class="overall-progress-fill" id="overallFill"></div>
+  </div>
+  <div class="overall-stats">
+    <span id="overallLabel">إنجاز اليوم: 0%</span>
+    <span id="calorieAlert">السعرات: 0 / 1500</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <section id="tab-worship" class="section-page active">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🕌 أولاً: الصلاة والقيام</div>
+        <span class="badge" id="score-prayers">0% / 25%</span>
+      </div>
+      <div id="prayersList"></div>
+      <div class="task-row" style="margin-top:6px;">
+        <span class="task-label"><strong>صلاة القيام</strong> (اختر عدداً زوجياً)</span>
+        <select id="qiyamRakats" class="input-sm" onchange="saveDay()">
+          <option value="0">0 ركعة</option>
+          <option value="2">2 ركعة</option>
+          <option value="4">4 ركعات</option>
+          <option value="6">6 ركعات</option>
+          <option value="8">8 ركعات</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📖 ثانياً: ورد القرآن</div>
+        <span class="badge" id="score-quran">0% / 20%</span>
+      </div>
+      <div class="task-row">
+        <span class="task-label">قراءة القرآن (عدد الأجزاء)</span>
+        <input type="number" step="0.25" min="0" max="30" id="quranJuz" class="input-sm" placeholder="0" onchange="saveDay()" />
+      </div>
+      <div class="task-row">
+        <span class="task-label">الحفظ (يبدأ من نصف صفحة)</span>
+        <select id="quranMemo" class="input-sm" onchange="saveDay()">
+          <option value="0">لم يتم</option>
+          <option value="0.5">نصف صفحة</option>
+          <option value="1">صفحة</option>
+          <option value="1.5">صفحة ونصف</option>
+          <option value="2">صفحتان</option>
+          <option value="3">3 صفحات+</option>
+        </select>
+      </div>
+      <div class="task-row">
+        <span class="task-label">التفسير (من 1 إلى 20 آية)</span>
+        <input type="number" min="0" max="20" id="quranTafsir" class="input-sm" placeholder="0" onchange="saveDay()" />
+      </div>
+      <div class="task-row">
+        <span class="task-label">التدبر اليومي</span>
+        <button type="button" class="check-btn" id="btn-tadabbur" onclick="toggleTriState('tadabbur')">—</button>
+      </div>
+      <div style="margin-top:8px;">
+        <label class="task-label"><strong>آية استوقفتني:</strong></label>
+        <textarea id="quranVerse" placeholder="اكتبي هنا الآية التي استوقفتك اليوم (سطرين أو أكثر)..." oninput="saveDay()"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📿 ثالثاً: الأذكار</div>
+        <span class="badge" id="score-azkar">0% / 10%</span>
+      </div>
+      <div id="fixedAzkar"></div>
+      <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--beige);">
+        <div style="font-size:0.86rem; font-weight:700; color:var(--green-dark); margin-bottom:6px;">
+          الذكر المطلق (المقدار من 100 إلى 1000 لكل ذكر):
+        </div>
+        <div id="mutlaqAzkar"></div>
+        <div class="flex-row" style="margin-top:8px;">
+          <input type="text" id="newZikrName" placeholder="إضافة ذكر آخر..." style="flex:1;" />
+          <input type="number" id="newZikrCount" min="100" max="1000" placeholder="100" class="input-sm" />
+          <button type="button" class="btn-add" style="margin-top:0;" onclick="addCustomZikr()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🤲 رابعاً: الدعاء والصدقة</div>
+        <span class="badge" id="score-duaCharity">0% / 10%</span>
+      </div>
+      <div class="task-row">
+        <span class="task-label">ورد الدعاء (5%)</span>
+        <button type="button" class="check-btn" id="btn-dua" onclick="toggleTriState('dua')">—</button>
+      </div>
+      <div class="task-row">
+        <span class="task-label">الصدقة اليومية بالجنيه (5%)</span>
+        <input type="number" min="0" id="charityAmount" class="input-sm" placeholder="0 ج.م" onchange="saveDay()" />
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-family" class="section-page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">👨‍👩‍👧‍👦 وقت الأولاد</div>
+        <span class="badge" id="score-family">0% / 20%</span>
+      </div>
+      <div id="kidsTasks"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏡 مهام المنزل</div>
+        <span class="badge badge-green">مرتبطة بنفس الركن</span>
+      </div>
+      <div id="homeTasks"></div>
+      <div class="flex-row" style="margin-top:10px;">
+        <input type="text" id="newHomeTask" placeholder="إضافة مهمة منزلية أخرى..." style="flex:1;" />
+        <button type="button" class="btn-add" style="margin-top:0;" onclick="addCustomHomeTask()">إضافة</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-mind" class="section-page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📚 غذاء العقل</div>
+        <span class="badge" id="score-mind">0% / 10%</span>
+      </div>
+      <div class="task-row">
+        <span class="task-label">القراءة (من 1 إلى 200 صفحة)</span>
+        <input type="number" min="0" max="200" id="mindPages" class="input-sm" placeholder="0" onchange="saveDay()" />
+      </div>
+      <div class="task-row">
+        <span class="task-label">الأطروحة (من 1 إلى 10)</span>
+        <input type="number" min="0" max="10" id="mindThesis" class="input-sm" placeholder="0" onchange="saveDay()" />
+      </div>
+      <div class="task-row">
+        <span class="task-label">توثيق كتاب (من 1 إلى 10)</span>
+        <input type="number" min="0" max="10" id="mindDoc" class="input-sm" placeholder="0" onchange="saveDay()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✨ العادات والسلوكيات</div>
+        <span class="badge" id="score-habits">0% / 10%</span>
+      </div>
+      <div class="task-row">
+        <span class="task-label">وقت الهاتف أقل من ساعة</span>
+        <button type="button" class="check-btn" id="btn-phone" onclick="toggleTriState('phone')">—</button>
+      </div>
+      <div class="task-row">
+        <span class="task-label">غسل الأسنان صباحاً</span>
+        <button type="button" class="check-btn" id="btn-teethAM" onclick="toggleTriState('teethAM')">—</button>
+      </div>
+      <div class="task-row">
+        <span class="task-label">غسل الأسنان مساءً</span>
+        <button type="button" class="check-btn" id="btn-teethPM" onclick="toggleTriState('teethPM')">—</button>
+      </div>
+      <div class="task-row">
+        <span class="task-label">الرياضة (من 10 إلى 120 دقيقة)</span>
+        <input type="number" min="0" max="120" step="5" id="sportMins" class="input-sm" placeholder="دقيقة" onchange="saveDay()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🥗 وجبات اليوم والسعرات</div>
+        <span class="badge badge-green" id="calBadge">0 / 1500 سعر</span>
+      </div>
+      <div id="mealsContainer"></div>
+      <div id="calWarning" style="margin-top:8px; font-size:0.84rem; font-weight:700;"></div>
+    </div>
+  </section>
+
+  <section id="tab-budget" class="section-page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💰 الدخل الشهري</div>
+        <span class="badge badge-green" id="totalIncomeBadge">0 ج.م</span>
+      </div>
+      <div class="flex-row">
+        <input type="text" id="inc1Name" placeholder="اسم الدخل الأول (مثلاً: راتب)" style="flex:1;" oninput="saveBudget()" />
+        <input type="number" id="inc1Val" placeholder="المبلغ" class="input-sm" oninput="saveBudget()" />
+      </div>
+      <div class="flex-row">
+        <input type="text" id="inc2Name" placeholder="اسم الدخل الثاني (مثلاً: عمل حر)" style="flex:1;" oninput="saveBudget()" />
+        <input type="number" id="inc2Val" placeholder="المبلغ" class="input-sm" oninput="saveBudget()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📌 المديونية (4 بنود)</div>
+        <span class="badge badge-danger" id="totalDebtBadge">0 ج.م</span>
+      </div>
+      <div id="debtsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🧾 مصاريف اليوم</div>
+        <span class="badge" id="todayExpBadge">0 ج.م</span>
+      </div>
+      <div id="expensesList"></div>
+      <div class="flex-row" style="margin-top:8px;">
+        <input type="text" id="newExpName" placeholder="بند المصروف (مفتوح)..." style="flex:1;" />
+        <input type="number" id="newExpVal" placeholder="المبلغ" class="input-sm" />
+        <button type="button" class="btn-add" style="margin-top:0;" onclick="addExpense()">+</button>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat-box">
+          <div class="num" id="expDaySum">0</div>
+          <div class="lbl">إجمالي اليوم</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="expWeekSum">0</div>
+          <div class="lbl">إجمالي الأسبوع</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="expMonthSum">0</div>
+          <div class="lbl">إجمالي الشهر</div>
+        </div>
+      </div>
+
+      <div class="stat-box" style="margin-top:8px; background:var(--green-soft); border-color:rgba(27,67,50,0.2);">
+        <div class="num" id="netBalance">0 ج.م</div>
+        <div class="lbl">صافي الميزانية الشهري (الدخل − المديونية − مصاريف الشهر)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-stats" class="section-page">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📊 لوحة المقارنة والتقارير</div>
+        <span class="badge badge-green" id="statsPeriodCount">0 يوم مسجل</span>
+      </div>
+      <div class="sub-tabs">
+        <button type="button"
